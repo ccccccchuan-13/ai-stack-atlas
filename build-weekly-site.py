@@ -133,7 +133,7 @@ CSS='''*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80
 
 def build(args):
     source=Path(args.source).resolve();site=Path(args.site_dir).resolve();site.mkdir(parents=True,exist_ok=True)
-    reports=site/'reports';reports.mkdir(exist_ok=True)
+    reports=site if args.flat else site/'reports';reports.mkdir(exist_ok=True)
     manifest_path=reports/'manifest.json'
     manifest=json.loads(manifest_path.read_text(encoding='utf-8')) if manifest_path.exists() else []
     base=Path(args.base_html).resolve() if args.base_html else site/'index.html'
@@ -143,10 +143,11 @@ def build(args):
     issue=dict(date=args.issue_date,title=args.title or next((t for t in report.all_text if t.strip()),'投資研究'),
                reportDate=report_date,dataDate=args.data_date or '依原文',
                description=args.description or '本期整理研究公司的財務、研發、資本支出、估值與待追蹤事項。',
-               companies=args.companies.split(','),url='reports/'+args.issue_date+'.html',download='reports/'+args.issue_date+'.docx',
+               companies=args.companies.split(','),url=('' if args.flat else 'reports/')+args.issue_date+'.html',download=('' if args.flat else 'reports/')+args.issue_date+'.docx',
                sourceSHA256=hashlib.sha256(source.read_bytes()).hexdigest(),tables=report.tables,figures=len(report.images))
     toc=''.join('<a href="#'+identity+'">'+esc(title)+'</a>' for level,identity,title in report.toc if level==2)
     page='<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>投資週報 '+args.issue_date+'｜AI Stack Atlas</title><style>'+CSS+'</style></head><body><header><a href="../index.html#home">← AI Stack Atlas 首頁</a><a href="'+args.issue_date+'.docx" download>下載 Word 原檔 ↓</a></header><div class="layout"><aside aria-label="本期目錄"><strong>投資週報 '+args.issue_date+'</strong>'+toc+'</aside><main><p class="eyebrow">Investment Weekly</p><section class="issue-meta">發布日 '+esc(args.issue_date)+'　報告日期 '+esc(report_date)+'　資料截至 '+esc(issue['dataDate'])+'<br>由使用者提供的審閱最終版轉為網頁，保留原文修訂標示、圖表與來源。估值是報告當時的研究假設，不是即時價格。原文提及的 Excel 模型未包含在這次上傳中。</section>'+content+'<footer><a href="../index.html#weekly">查看歷史週報 →</a>　<a href="'+args.issue_date+'.docx" download>下載原始報告</a></footer></main></div></body></html>'
+    if args.flat: page=page.replace('href="../index.html#','href="index.html#')
     (reports/(args.issue_date+'.html')).write_text(page,encoding='utf-8')
     shutil.copyfile(source,reports/(args.issue_date+'.docx'))
     manifest=[m for m in manifest if m['date']!=args.issue_date]+[issue]
@@ -161,7 +162,7 @@ def build(args):
     raw=raw.replace('</body>',injection+'</body>')
     (site/'index.html').write_text(raw,encoding='utf-8')
     (site/'.nojekyll').write_text('',encoding='utf-8')
-    scripts=site/'scripts';scripts.mkdir(exist_ok=True)
+    scripts=site if args.flat else site/'scripts';scripts.mkdir(exist_ok=True)
     for path in [Path(__file__),Path(__file__).with_name('weekly-home.js')]:
         dest=scripts/path.name
         if path.resolve()!=dest.resolve(): shutil.copyfile(path,dest)
@@ -171,6 +172,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('source');parser.add_argument('--site-dir',default=str(Path(__file__).resolve().parent.parent))
     parser.add_argument('--base-html');parser.add_argument('--issue-date',required=True)
+    parser.add_argument('--flat',action='store_true',help='Keep all website and maintenance files in the repository root.')
     parser.add_argument('--report-date');parser.add_argument('--data-date');parser.add_argument('--title');parser.add_argument('--description')
     parser.add_argument('--companies',default='avgo,amd,mrvl,spcx')
     build(parser.parse_args())
