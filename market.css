@@ -1,0 +1,95 @@
+.markets .pick-line{min-height:82px;grid-template-columns:1fr .93fr 1.35fr .88fr 12px}
+.markets .pick-columns{grid-template-columns:1fr .93fr 1.35fr .88fr 12px}
+.markets .pick-header h2{font-size:22px}
+.markets .pick-price,.markets .pick-band{font-size:15px}
+.markets .pick-top small,.markets small{color:var(--muted)}
+.stock-pill,.active-score{color:var(--accent);font-weight:640;background:var(--lime)}
+.stock-pill{border-radius:18px;padding:6px 12px;white-space:nowrap;font-size:12px}
+.market-chart .rev-plot{height:143px}
+.market-chart input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:crosshair}
+.market-chart .rev-plot:focus-within{outline:2px solid var(--accent)}
+.market-chart output{position:absolute;transform:translateX(-50%);top:0;color:var(--card);background:var(--ink);border-radius:8px;padding:5px 8px;font-size:12px;pointer-events:none;white-space:nowrap}
+.market-chart em.down{color:#c35354}
+.market-ranking,.market-week{margin-top:26px}
+.market-ranking{background:var(--card);border-radius:22px;border:1px solid var(--line);padding:25px 28px;min-width:0}
+.market-controls,.market-controls>div,.market-sources{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.market-controls{justify-content:space-between;gap:15px;margin:19px 0}
+.market-controls button,.markets select,.market-controls input{background:var(--soft);border:none;color:var(--ink);padding:8px 13px;border-radius:9px;font-size:13px}
+.market-controls button,.markets select,.stock-rules summary{cursor:pointer}
+.market-controls button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.market-controls input{border:1px solid var(--line);background:var(--card)}
+.market-scroll{max-height:480px;overflow:auto;overscroll-behavior-x:contain}
+.market-scroll table{width:100%;min-width:920px;border-collapse:separate;border-spacing:0;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.market-scroll :is(th,td){border:none;border-bottom:1px solid var(--line);padding:14px 10px;text-align:right}
+.market-scroll th{position:sticky;top:0;z-index:2;background:var(--paper);color:var(--muted);font-weight:510}
+.market-scroll :is(th,td):first-child{position:sticky;left:0;background:var(--card);text-align:left;z-index:1}
+.market-scroll th:first-child{z-index:3;background:var(--paper)}
+.market-scroll td:first-child small{display:inline-block;min-width:22px}
+.market-scroll td:first-child a{color:var(--accent)}
+.market-scroll tbody tr:hover td{background:var(--lime)}
+.stock-rules{border-top:1px solid var(--line);margin-top:20px;padding-top:15px}
+.stock-rules summary{font-size:13px;font-weight:560}
+.markets .stock-rules p,.markets .market-empty{font-size:13px;color:var(--muted);margin:12px 0 0;line-height:1.85}
+.market-week,.market-week .brief-block,.stock-reason{display:grid;gap:14px}
+.market-week .brief-block,.stock-reason{display:block}
+.market-week p,.stock-reason p{margin-top:13px}
+.market-week h2{font-size:19px}
+.market-sources{gap:22px;padding:22px 0}
+.market-sources a{color:var(--accent)}
+.stock-reason{margin-top:20px}
+.stock-grades{display:grid;grid-template-columns:repeat(5,1fr);gap:25px;margin-top:22px;font-size:13px}
+.stock-grades strong{float:right}
+.stock-grades .model-track:after{display:none}
+.quarter-bars{display:flex;align-items:end;gap:8px;margin:27px 0 0}
+.quarter-bars>div{display:flex;flex-direction:column-reverse;align-items:center;flex:1;gap:5px;font-size:11px}
+.quarter-bars i{width:64%;max-width:54px;border-radius:6px 6px 0 0;background:var(--accent);opacity:.48}
+.quarter-bars>div:last-child i{opacity:1}
+.quarter-bars small{font-size:11px}
+.markets .brief-prices strong{font-size:clamp(18px,1.7vw,26px)}
+@media(max-width:1050px){
+.markets .pick-band{font-size:13px}
+.markets .pick-company small,.markets .pick-band small{font-size:11px}
+.markets .pick-header{flex-wrap:wrap;gap:7px}
+.markets .pick-header h2{font-size:19px}
+.markets .pick-status{font-size:12px}
+.markets .pick-columns,.markets .pick-line{grid-template-columns:1fr .85fr 1.3fr .88fr 7px}
+.markets .pick-line{padding-inline:13px}
+.markets .pick-price{font-size:13px}
+.markets .pick-links a{font-size:12px;padding-inline:4px}
+.market-chart .rev-axis{font-size:10px}
+}
+@media(max-width:920px){
+.markets .pick-columns,.markets .pick-line{grid-template-columns:1fr .8fr 1.3fr 9px}
+.stock-grades{gap:12px}
+.markets .pick-intro{align-items:start}
+}
+@media(max-width:760px){
+.markets .pick-intro{display:block;position:relative}
+.markets .pick-intro h1{font-size:25px}
+.markets .pick-actions{position:absolute;top:0;right:0;gap:4px}
+.markets .pick-date{margin-top:20px}
+.markets .pick-line{min-height:70px}
+.market-ranking{padding:18px 14px;border-radius:17px}
+.market-controls{margin:12px 0;gap:10px}
+.market-controls>div{gap:4px}
+.market-controls button{padding:7px 8px;font-size:12px}
+.market-controls input{width:100%;font-size:14px}
+.market-scroll :is(th,td){padding:12px 7px;font-size:12px}
+.market-scroll td:first-child a{display:block;max-width:122px;white-space:normal;font-size:12px}
+.market-scroll td:first-child small{min-width:16px}
+.stock-grades{grid-template-columns:repeat(2,1fr)}
+.market-chart .rev-plot{height:96px}
+.stock-pill{font-size:11px;padding:5px 9px}
+.market-week h2{font-size:16px}
+.market-week .brief-top a{white-space:nowrap}
+.market-sources{gap:10px 16px}
+.markets .brief-head h1{font-size:22px}
+.markets .pick-header h2{font-size:17px}
+.markets .pick-header h2 small{font-size:11px}
+.markets .pick-band{font-size:12px}
+.markets .brief-prices strong{font-size:17px}
+.markets .pick-top{padding-inline:13px}
+.markets .pick-line,.markets .pick-columns{padding-inline:12px}
+.markets .pick-price{font-size:13px}
+.market-week .brief-block{margin:0}
+}

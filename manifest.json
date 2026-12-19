@@ -15,6 +15,234 @@
     "download": "2026-12-14.docx",
     "sourceSHA256": "cbf6ad8eed281f1b261b8017e2e36af04a4db46ebebb23c4a108730fc95625d4",
     "tables": 30,
-    "figures": 12
+    "figures": 12,
+    "picks": [
+      {
+        "symbol": "MRVL",
+        "id": "mrvl",
+        "name": "Marvell",
+        "reasonTitle": "為什麼等？",
+        "action": "等回檔分批",
+        "low": 108,
+        "high": 130,
+        "fair": 143,
+        "close": 148.86,
+        "currency": "USD",
+        "reference": false,
+        "reason": "併購可能稀釋每股獲利。原報告建議等回檔再分批，交割前保留部分資金。",
+        "trigger": "追蹤股東表決與監管進度，以及 2028 財年獨立營收能否達到 220 億美元。",
+        "source": "section-864",
+        "models": [
+          {
+            "name": "市場倍數情境加權",
+            "value": 159,
+            "weight": 25
+          },
+          {
+            "name": "DCF（扣 SBC）",
+            "value": 135,
+            "weight": 30
+          },
+          {
+            "name": "剩餘收益模型（RIM）",
+            "value": 70,
+            "weight": 15
+          },
+          {
+            "name": "同業本益比（SOX 13x–Nasdaq-100 18.5x）",
+            "value": 130,
+            "weight": 15
+          },
+          {
+            "name": "自身歷史本益比（現行–5 年平均）",
+            "value": 221,
+            "weight": 15
+          }
+        ],
+        "discount": "12.6%",
+        "growth": "25%",
+        "implied": "25%",
+        "terminal": "48%",
+        "checkpoint": "3 月初 FY27 Q4 財報（指引 $39 億）",
+        "financialSource": "section-791",
+        "quarter": "FY27 Q3",
+        "yoy": "52%",
+        "gross": "52.8%",
+        "operating": "20.4%",
+        "rd": "24.7%",
+        "cash": "0.59"
+      },
+      {
+        "symbol": "AVGO",
+        "id": "avgo",
+        "name": "Broadcom",
+        "reasonTitle": "為什麼等？",
+        "action": "等回檔分批",
+        "low": 261,
+        "high": 300,
+        "fair": 314,
+        "close": 350.8,
+        "currency": "USD",
+        "reference": false,
+        "reason": "收盤價已反映預期成長，安全邊際有限。還要確認客戶能否按時付款。",
+        "trigger": "追蹤單季 AI 營收能否達到 260 億美元、自由現金流率是否回升，以及擔保餘額增速。",
+        "source": "section-621",
+        "models": [
+          {
+            "name": "市場倍數情境加權",
+            "value": 346,
+            "weight": 20
+          },
+          {
+            "name": "DCF（扣 SBC）",
+            "value": 322,
+            "weight": 25
+          },
+          {
+            "name": "剩餘收益模型（RIM）",
+            "value": 203,
+            "weight": 15
+          },
+          {
+            "name": "股利折現模型（DDM）",
+            "value": 285,
+            "weight": 10
+          },
+          {
+            "name": "同業本益比（SOX 13x–Nasdaq-100 18.5x）",
+            "value": 299,
+            "weight": 15
+          },
+          {
+            "name": "自身歷史本益比（現行–5 年平均）",
+            "value": 399,
+            "weight": 15
+          }
+        ],
+        "discount": "11.4%",
+        "growth": "25%",
+        "implied": "25%",
+        "terminal": "52%",
+        "checkpoint": "3 月 FY27 Q1 財報；FY26 年報確認擔保口徑",
+        "financialSource": "section-527",
+        "quarter": "FY26 Q4",
+        "yoy": "97%",
+        "gross": "67.7%",
+        "operating": "54.8%",
+        "rd": "8.4%",
+        "cash": "13.34",
+        "extraQuarter": {
+          "period": "FY26 Q4",
+          "revenue": 35440.0
+        }
+      },
+      {
+        "symbol": "AMD",
+        "id": "amd",
+        "name": "AMD",
+        "reasonTitle": "為什麼等？",
+        "action": "暫不買進",
+        "low": 241,
+        "high": 303,
+        "fair": 317,
+        "close": 420.28,
+        "currency": "USD",
+        "reference": false,
+        "reason": "當時股價隱含約 37% 的營收成長，高於報告假設的 30%。還需觀察庫存和收款。",
+        "trigger": "第四季營收能否達到 170 億美元，並伴隨存貨和應收帳款下降、自由現金流回升。",
+        "source": "section-755",
+        "models": [
+          {
+            "name": "市場倍數情境加權",
+            "value": 382,
+            "weight": 25
+          },
+          {
+            "name": "DCF（扣 SBC）",
+            "value": 302,
+            "weight": 30
+          },
+          {
+            "name": "剩餘收益模型（RIM）",
+            "value": 157,
+            "weight": 15
+          },
+          {
+            "name": "同業本益比（SOX 13x–Nasdaq-100 18.5x）",
+            "value": 252,
+            "weight": 15
+          },
+          {
+            "name": "自身歷史本益比（現行–5 年平均）",
+            "value": 464,
+            "weight": 15
+          }
+        ],
+        "discount": "12.9%",
+        "growth": "30%",
+        "implied": "37%",
+        "terminal": "49%",
+        "checkpoint": "1 月底–2 月初 Q4 財報",
+        "financialSource": "section-669",
+        "quarter": "FY26 Q3",
+        "yoy": "45%",
+        "gross": "53.9%",
+        "operating": "21.2%",
+        "rd": "21.0%",
+        "cash": "0.55"
+      },
+      {
+        "symbol": "SPCX",
+        "id": "spcx",
+        "name": "SpaceX",
+        "reasonTitle": "為什麼等？",
+        "action": "暫不考慮",
+        "low": 56,
+        "high": 87,
+        "fair": 87,
+        "close": 144.76,
+        "currency": "USD",
+        "reference": true,
+        "reason": "兩種估值結果相差很大，且算力租賃與設備支出需要大量資金。原報告暫緩採用此區間。",
+        "trigger": "確認 2027 年第一季營收能否達到 330 至 370 億美元，以及資金來源是否明確。",
+        "source": "section-979",
+        "models": [
+          {
+            "name": "市場倍數情境加權",
+            "value": 124,
+            "weight": 25
+          },
+          {
+            "name": "DCF（扣 SBC）",
+            "value": 69,
+            "weight": 35
+          },
+          {
+            "name": "分部加總（SOTP，中值）",
+            "value": 82,
+            "weight": 25
+          },
+          {
+            "name": "同業 EV／營收（CoreWeave）",
+            "value": 75,
+            "weight": 15
+          }
+        ],
+        "discount": "11.1%",
+        "growth": "30%",
+        "implied": "46%",
+        "terminal": "77%",
+        "checkpoint": "Q4 財報（約 3.5 億股解禁）；2027/6/12 Musk 約 64 億股解禁",
+        "financialSource": "section-910",
+        "quarter": "2026 Q3",
+        "yoy": "161%",
+        "gross": "62.4%",
+        "operating": "19.1%",
+        "rd": "31.5%",
+        "cash": "—"
+      }
+    ],
+    "reviewAnchor": "section-43",
+    "bandAnchor": "section-288"
   }
 ]
