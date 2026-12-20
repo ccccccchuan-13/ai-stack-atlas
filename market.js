@@ -223,7 +223,7 @@
     <p>各項分數以 0 至 100 為限。策略 A 按基本面、估值、技術面各占 50%、35%、15%。策略 B 各占 40%、40%、20%。週報取 A 前五名，另列 A 第 6 至 25 名。切換策略可在全體排行比較。</p>
     <p>基本面由最新單季營收年增率加 50 分（40%）、營業利益率乘 2.5（30%）、近四季自由現金流率乘 3.33（30%）組成，各項用百分點計算並先限制在 0 到 100。估值分為 50 加上模型價相對收盤的漲跌百分點。營業利益、每股盈餘或自由現金流未達正值的公司另列觀察。</p>
     <p>技術面看收盤不低於 60 日線、20 日線不低於 60 日線、MACD 不低於訊號線，各 20 分。RSI 介於 40 至 65 得 25 分，其餘介於 30 至 75 得 10 分。近五日上漲且成交量達前 20 日均量得 15 分。</p>
-    <p>成長率取最新季營收年增率的一半，限 0 至 15%。近四季 EPS 乘以（16 加成長百分點）占 60%。每股自由現金流按此成長率推估五年，折現率 11%、永續成長率 3%，加總折現和終值後占 40%。模型價的 75% 至 90% 為研究區間，屬統一試算假設，尚未回測。</p>
+    <p>成長率取最新季營收年增率的一半，限 0 至 15%。近四季 EPS 乘以（16 加成長百分點）占 60%。每股自由現金流按此成長率推估五年，折現率 11%、永續成長率 3%，加總折現和終值後占 40%。模型價的 75% 至 90% 為研究區間，屬統一試算假設。<a href="#performance">查看美股歷史模擬與限制 →</a></p>
     <p>若跌破下緣、兩種估值相差超過一倍、營收未成長或基本面低於 55 分，先重核基本面。高於上緣則等待回檔。在區間內還需技術面達 40 分，才列為分批研究候選。個股頁提供資料日期與連結，價格使用當地幣別。</p></details>`;
   }
 
@@ -379,6 +379,109 @@
       ${model}<div class="market-sources">${link(s.urls.financial,'季度財報')}${link(s.urls.stats,'估值與每股數據')}${link(s.urls.chart,'日線資料')}${s.urls.exchange?link(s.urls.exchange,'證交所收盤行情'):''}</div></article>`;
   }
 
+  // Published signals and retrospective simulations deliberately use separate records.
+  const percentFormat=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'});
+  const signed=n=>n==null?'—':percentFormat.format(n)+'%';
+  const tone=n=>n>0?'positive':n<0?'negative':'';
+  function liveTracking(r){
+    const events=r.candidates||r.stocks.filter(ready).map(s=>({issue:r.date,signal:s.date,symbol:s.symbol,currency:s.currency}));
+    const result=(e,k)=>e[k]?signed(e[k].stock):e.gap?'資料中斷':e.start?'未滿期':'待進場';
+    return `<section class="record-live"><div class="record-line"><h2>正式週報追蹤</h2><a href="#issue/${r.date}">最新週報 ↗</a></div>
+      <p>截至 ${r.date}，共 ${events.length} 筆分批研究候選。以週報發布後第一個交易日收盤為起點，每週更新一次。</p>
+      ${events.length?`<table><thead><tr><th>公司</th><th>發布日</th><th>模擬進場日</th><th>進場價</th><th>追蹤至</th><th>追蹤期漲跌</th><th>一年</th><th>三年</th></tr></thead>
+      <tbody>${events.map(e=>`<tr><td><a href="#stock/${e.issue}/${h(e.symbol)}">${h(e.symbol)} ↗</a></td>
+      <td>${e.issue}</td><td>${e.start||'等待報價'}</td><td>${e.entry?h(e.currency)+' '+fmt(e.entry):'—'}</td>
+      <td>${e.asOf||'—'}</td><td>${e.gap?'資料中斷':e.factor==null?'—':signed((e.factor-1)*100)}</td>
+      <td>${result(e,'1')}</td><td>${result(e,'3')}</td></tr>`).join('')}</tbody></table>`:''}
+      <small>只追蹤標記「可研究分批」的股票。入選週報前五名不代表通過進場條件。這裡沒有使用你的持股或實際成交紀錄。</small></section>`;
+  }
+
+  function performancePage(r,sim){
+    const symbols=Object.keys(sim.coverage);
+    const covered=symbols.filter(s=>sim.coverage[s]>0);
+    const options=[...new Set(sim.events.map(s=>s.symbol))].sort();
+    screen.innerHTML=`<article class="page brief markets performance">
+      <div class="record-line"><div><div class="record-overline">ATLAS　 /　 研究驗證</div><h1 tabindex="-1">推薦績效</h1></div>
+      <div class="record-toggle"><button data-mode="sim" aria-pressed="true">歷史模擬</button><button data-mode="live" aria-pressed="false">正式週報 ${r.candidates?.length??r.stocks.filter(ready).length}</button></div></div>
+      <div id="live-track" hidden>${liveTracking(r)}<div class="record-note">以當地幣別計算股價漲跌，追蹤至三年滿期當週。每檔股票一年內只記第一次入選，透過週報日線的重疊日期銜接拆股前後價格。股息、稅費及匯率未計入。缺少可銜接的報價時停止計算。</div></div>
+      <div id="sim-track">
+      <div class="record-line record-intro"><div><h2>符合分批條件後，能跑贏大盤嗎？</h2>
+      <p>美股歷史模擬　·　${sim.first} 至 ${sim.asOf}　·　${covered.length} 檔有可用資料　·　${sim.events.length} 筆訊號</p></div>
+      <div class="record-toggle"><button data-years="1" aria-pressed="true">持有一年</button><button data-years="3" aria-pressed="false">持有三年</button></div></div>
+      <section id="sim-result" aria-live="polite"></section>
+      <section class="record-box">
+      <div class="record-line"><h2>逐筆驗證 <small id="shown"></small></h2>
+      <div class="record-filters"><select id="sim-company" aria-label="篩選公司"><option value="">全部公司</option>${options.map(x=>`<option>${h(x)}</option>`).join('')}</select>
+      <select id="sim-group" aria-label="篩選績效"><option value="all">全部訊號</option><option value="mature">已滿期</option><option value="loss">虧損</option><option value="lag">落後 SPY</option><option value="open">尚無結果</option></select>
+      <select id="sim-order" aria-label="排序"><option value="date">最近優先</option><option value="worst">報酬最低優先</option><option value="best">報酬最高優先</option></select></div></div>
+      <div class="record-scroll"><table><thead><tr><th>股票</th><th>訊號日</th><th>進場日／美元</th><th>到期日／美元</th><th>個股漲跌</th><th>同期 SPY</th><th>領先或落後（百分點）</th><th>財報申報日</th></tr></thead><tbody id="sim-body"></tbody></table></div></section>
+      <details class="record-method"><summary>計算方式、資料來源與缺漏</summary>
+      <p>以目前股票池的 ${symbols.length} 檔美股回看 ${sim.weeks} 週。每週最後交易日使用前 126 個交易日（含當天）的股價與成交量，財報限當日前已向 SEC 申報的 10-Q 與 10-K。資料不足、財季結束超過 180 天或拆股口徑有疑問時略過。台股未納入這次模擬。</p>
+      <p>沿用週報評分與「可研究分批」條件。近四季淨利及自由現金流除以最新季稀釋股數，第四季用全年平均股數。自由現金流以營業現金流減資本支出估算。資料來源與週報不同，結果可能有差異。</p>
+      <p>同一公司自訊號日起一年內只記首次入選。假設次一交易日收盤買進，滿一年或三年後的首個交易日收盤賣出。比較同期持有追蹤標普 500 的 SPY。採美元拆股調整價，未計股息、匯率、成本及稅。未滿期與缺資料的紀錄均不計入統計。</p>
+      <p>每筆等權，報酬為累計漲跌。三年持有期間可能重疊，同家公司可能多次入選。這些紀錄無法代表一個投資組合的實際報酬。依目前名單回看可能高估過去績效，尤其未涵蓋已下市公司。</p>
+      <p>各股可計算週數（最多 ${sim.weeks} 週）</p><div class="record-coverage">${symbols.map(s=>`<span>${h(s)}　${sim.coverage[s]}</span>`).join('')}</div>
+      <p>${link('https://www.sec.gov/edgar/sec-api-documentation','SEC 財報')}　${link('https://finance.yahoo.com/quote/SPY/history/','Yahoo Finance 股價')}　${link('https://github.com/ccccccchuan-13/ai-stack-atlas/blob/main/replay.py','計算程式')}　<a href="reports/simulation.json" download>下載模擬紀錄 ↓</a></p></details>
+      ${explain()}</div></article>`;
+    const find=selector=>screen.querySelector(selector);
+    let years='1';
+    const mean=a=>a.reduce((sum,x)=>sum+x,0)/a.length;
+    function render(){
+      const all=sim.events;
+      const complete=all.filter(e=>e[years]);
+      const n=complete.length;
+      const values=complete.map(e=>e[years].stock).sort((a,b)=>a-b);
+      const benchmark=complete.map(e=>e[years].spy);
+      const beat=complete.filter(e=>e[years].stock>e[years].spy).length;
+      const worst=complete.find(e=>e[years].stock===values[0]);
+      const median=n?mean(values.slice(Math.floor((n-1)/2),Math.floor(n/2)+1)):null;
+      const card=(title,number,caption)=>`<div><span>${title}</span><b>${number}</b><small>${caption}</small></div>`;
+      find('#sim-result').innerHTML=n?`<div class="record-metrics">
+        ${card('跑贏 SPY',beat+' / '+n,'共 '+n+' 筆滿期，'+(all.length-n)+' 筆未計入')}
+        ${card('報酬中位數',signed(median),values.filter(v=>v<0).length+' 筆虧損')}
+        ${card('平均累計漲跌',signed(mean(values)),'同期 SPY 平均 '+signed(mean(benchmark)))}
+        ${card('最低累計漲跌',signed(values[0]),h(worst.symbol)+' · '+worst.start+' 進場')}
+      </div><div class="record-note">這是用今天的股票名單回看過去，樣本只有 ${new Set(complete.map(e=>e.symbol)).size} 家公司。最高一筆 ${signed(values[n-1])}，會拉高平均值。正式週報的結果另列追蹤。</div>`:'尚無滿期紀錄。';
+      draw();
+    }
+    function draw(){
+      const group=find('#sim-group').value, company=find('#sim-company').value, order=find('#sim-order').value;
+      const rows=sim.events.filter(e=>{
+        if(company&&e.symbol!==company)return false;
+        const t=e[years];
+        return group==='all'||(group==='open'?!t:!!t&&(group==='mature'||(group==='loss'?t.stock<0:t.stock<t.spy)));
+      });
+      if(order!=='date')rows.sort((a,b)=>!a[years]?Number(!!b[years]):!b[years]?-1:(a[years].stock-b[years].stock)*(order==='worst'?1:-1));
+      const scale=Math.max(1,...sim.events.map(e=>e[years]?Math.abs(e[years].stock-e[years].spy):0));
+      find('#shown').textContent=rows.length+' 筆';
+      find('#sim-body').innerHTML=rows.map(e=>{
+        const t=e[years],gap=t?t.stock-t.spy:0,width=49*Math.abs(gap)/scale;
+        const url='https://www.sec.gov/Archives/edgar/data/'+e.cik+'/'+e.acc.replaceAll('-','')+'/'+e.acc+'-index.html';
+        const diff=`<span class="record-diff ${tone(gap)}"><i><b style="left:${gap<0?50-width:50}%;width:${width}%"></b></i>${gap>0?'+':''}${gap.toFixed(2)}</span>`;
+        return `<tr><td><b>${h(e.symbol)}</b></td><td>${e.signal}</td><td>${e.start||'—'}<small>${fmt(e.entry,4)}</small></td>
+        <td>${t?t.date+'<small>'+fmt(t.price,4)+'</small>':e.gap?'缺報價':'未滿期'}</td>
+        <td class="${tone(t?.stock)}"><b>${signed(t?.stock)}</b></td><td>${signed(t?.spy)}</td><td>${t?diff:'—'}</td>
+        <td>${link(url,e.filed)}</td></tr>`;
+      }).join('')||'<tr><td colspan="8">沒有符合條件的紀錄。</td></tr>';
+    }
+    for(const field of screen.querySelectorAll('.record-filters select'))field.onchange=draw;
+    for(const btn of screen.querySelectorAll('.record-toggle button'))btn.onclick=()=>{
+      for(const b of btn.parentElement.children)b.setAttribute('aria-pressed',String(b===btn));
+      if(btn.dataset.mode){
+        find('#live-track').hidden=btn.dataset.mode!=='live';
+        find('#sim-track').hidden=btn.dataset.mode!=='sim';
+      }else{
+        years=btn.dataset.years;
+        render();
+      }
+    };
+    render();
+    document.title='推薦績效｜Atlas';
+    syncChrome();
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+
+
   function archive(){
     originalRoute(true);
     const archive=screen.querySelector('.weekly-archive');
@@ -386,7 +489,7 @@
     if(archive.querySelector('.weekly-actions')&&window.ATLAS_WEEKLY_ISSUES[0].picks){
       archive.querySelector('.weekly-actions').insertAdjacentHTML('beforeend','<a href="#selection">該期選股圖表 →</a>');
     }
-    archive.previousElementSibling.innerHTML=`<a href="#">← 回首頁</a>　共 ${historyList.length+window.ATLAS_WEEKLY_ISSUES.length} 期`;
+    archive.previousElementSibling.innerHTML=`<a href="#">← 回首頁</a>　共 ${historyList.length+window.ATLAS_WEEKLY_ISSUES.length} 期　<a href="#performance">推薦績效 →</a>`;
     archive.insertAdjacentHTML('afterbegin',historyList.map(issue=>`<article class="brief-block"><div class="brief-top">
       <h2>${issue.date} 台美股選股週報</h2><a href="${archiveLink(issue.date)}">閱讀週報 →</a></div>
       <p>${h(issue.focus.join('　·　'))}</p><p>${h(issue.summary)}</p></article>`).join(''));
@@ -441,7 +544,7 @@
     const [view,date,symbol]=currentRoute();
     if(view==='brief' || view==='selection')return originalRoute(initial);
     if(view==='watchlist'&&date==='catalog')return originalRoute(initial);
-    if(!['','home','stock','issue','rank','weekly','watchlist'].includes(view))return originalRoute(initial);
+    if(!['','home','stock','issue','rank','weekly','watchlist','performance'].includes(view))return originalRoute(initial);
     try{
       if(!historyList.length)historyList=await json('reports/list.json');
       if(revision!==number)return;
@@ -450,6 +553,11 @@
       if(!historyList.some(t=>t.date===key))throw Error('找不到週報');
       if(!reports.has(key))reports.set(key,await json('reports/'+key+'.json'));
       if(revision!==number)return;
+      if(view==='performance'){
+        const sim=await json('reports/simulation.json');
+        if(revision===number)performancePage(reports.get(key),sim);
+        return;
+      }
       display(view,reports.get(key),symbol,date);
     }catch(error){
       if(revision!==number)return;

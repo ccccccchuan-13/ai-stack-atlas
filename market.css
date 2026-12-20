@@ -186,3 +186,48 @@
 .market-scroll .watch-save{margin-right:1px}
 .market-scroll td:first-child a{max-width:100px}
 }
+
+/* Desktop research performance */
+.performance{font-variant-numeric:tabular-nums}
+.performance [hidden]{display:none}
+.record-line,.record-toggle,.record-filters,.record-diff{display:flex;align-items:center;gap:10px}
+.record-line,.record-diff{justify-content:space-between}
+.record-overline{font-size:12px;letter-spacing:.08em;color:var(--accent);font-weight:650;margin-bottom:6px}
+.performance .record-line h2{font-size:21px;letter-spacing:-.03em;margin:0}
+.record-toggle{border-radius:12px;background:var(--soft);gap:3px;padding:4px}
+.record-toggle button{border:0;background:transparent;color:var(--muted);padding:9px 17px;font-size:14px;cursor:pointer;font-weight:600;border-radius:9px}
+.record-toggle button[aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 1px 5px #13214e13}
+.record-intro{margin:27px 0 16px}
+.performance .record-intro p,.record-live p,.record-method p{margin:7px 0 0;font-size:14px;color:var(--muted);line-height:1.7}
+.record-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.record-metrics>div,.record-box,.record-live,.record-method{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:22px}
+.record-metrics>div:first-child{background:#234fcf;color:#fff;border-color:transparent}
+.record-metrics span,.performance .record-metrics small,.record-live small{font-size:13px;color:var(--muted)}
+.performance .record-metrics>div:first-child :is(span,small){color:#e6efff}
+.record-metrics b{display:block;font-size:clamp(24px,2.25vw,35px);line-height:1.3;letter-spacing:-.035em;margin:6px 0}
+.performance .negative,.record-metrics>div:last-child b{color:#c34237}
+.performance .positive{color:var(--green)}
+[data-theme=dark] .performance .negative,[data-theme=dark] .record-metrics>div:last-child b{color:#ff9c85}
+.record-note{background:var(--lime);padding:13px 18px;margin:15px 0 24px;border-radius:12px;font-size:14px;line-height:1.7}
+.record-live,.record-method{margin:22px 0 18px}
+.performance a{color:var(--accent)}
+.performance .record-line h2 small{font-size:13px;font-weight:500;margin-left:6px}
+.performance table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px;margin:0}
+.performance table :is(td,th){text-align:right;border:0;border-bottom:1px solid var(--line);padding:12px 10px;background:var(--card);color:inherit;line-height:1.5}
+.performance table :is(td,th):first-child{text-align:left}
+.performance table th{color:var(--muted);background:var(--soft);font-weight:500;position:sticky;top:0;z-index:1}
+.performance table td small{display:block;font-size:12px}
+.performance table tr:hover td{background:var(--lime)}
+.performance .record-scroll{margin-top:18px;overflow:auto;max-height:550px}
+.record-live table{margin:20px 0}
+.record-diff{gap:8px;min-width:135px;font-weight:600}
+.record-diff i{display:block;width:55%;height:8px;position:relative;background:var(--soft);border-radius:3px}
+.record-diff i:after{content:"";height:16px;width:1px;background:var(--muted);position:absolute;top:-4px;left:50%}
+.record-diff b{position:absolute;background:currentColor;top:0;height:100%;border-radius:2px}
+.record-method summary{cursor:pointer;font-weight:600}
+.record-method p{margin:14px 0}
+.record-coverage{display:grid;grid-template-columns:repeat(7,1fr);font-size:13px;gap:10px}
+@media(min-width:960px) and (max-width:1120px){
+.app-topbar .atlas-nav{gap:16px;margin-left:8px}
+.performance .record-metrics>div{padding:17px}
+}
