@@ -93,3 +93,96 @@
 .markets .pick-price{font-size:13px}
 .market-week .brief-block{margin:0}
 }
+
+/* Saved securities and weekly entry ranges */
+.markets .watch-save{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--muted);font:inherit;font-size:13px;cursor:pointer;vertical-align:middle}
+.markets .watch-icon{width:36px;height:36px;padding:0;border:none;background:transparent}
+.watch-save svg,.watch-more svg,.home-watch svg{width:18px;height:18px;flex:none}
+.markets .watch-save:hover,.markets .watch-save[aria-pressed=true]{color:var(--accent);background:var(--lime)}
+.watch-save[aria-pressed=true] svg{fill:currentColor}
+.market-scroll .watch-save{margin-right:6px}
+.market-scroll td:first-child a{display:inline-block;vertical-align:middle}
+.markets .pick-header .watch-save,.brief-head .watch-save{margin-left:auto}
+.markets .brief-back{flex-wrap:wrap;gap:8px;font-size:13px}
+.markets .home-watch{display:flex;align-items:center;gap:12px;padding:14px 20px;border-radius:14px;background:var(--lime);color:var(--accent);font-size:14px;margin:0 0 20px}
+.home-watch span:first-of-type{color:var(--ink)}
+.home-watch-link{margin-left:auto;font-size:13px;font-weight:600}
+.home-watch:hover .home-watch-link,.watch-company a:hover,.watch-blank a{text-decoration:underline}
+.watch-dates,.watch-foot,.watch-kicker,.watch-legend{font-size:13px;color:var(--muted)}
+.watch-page .watch-dates{margin:6px 0 22px}
+.watch-summary{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:26px 30px;border-radius:20px;background:linear-gradient(112deg,var(--lime),var(--card));border:1px solid var(--line)}
+.watch-summary .watch-kicker{color:var(--accent);font-weight:650;letter-spacing:.04em}
+.watch-summary h2{font-size:clamp(20px,2vw,28px);margin:9px 0;line-height:1.4;overflow-wrap:anywhere}
+.watch-summary p{color:var(--muted);font-size:14px;line-height:1.7;margin:0}
+.watch-summary a{flex:none;padding:11px 17px;border-radius:11px;color:white;background:#285bea;font-weight:600;font-size:14px}
+.watch-summary a:hover{background:#1744be}
+.watch-card{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:20px}
+.watch-tools,.watch-tabs{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.watch-tools{justify-content:space-between;gap:14px;padding:20px}
+.watch-tools input,.watch-tabs button{background:var(--soft);border-radius:9px;border:none;padding:9px 12px;font:inherit;font-size:13px;color:var(--ink)}
+.watch-tools input{width:180px;max-width:100%;border:1px solid var(--line);background:var(--card)}
+.watch-tools input::placeholder{color:var(--muted)}
+.watch-tabs button{cursor:pointer;font-weight:550}
+.watch-tabs button:hover,.watch-tabs [aria-pressed=true]{background:var(--lime);color:var(--accent);box-shadow:inset 0 0 0 1px currentColor}
+.watch-head,.watch-row{display:grid;align-items:center;grid-template-columns:minmax(145px,1fr) minmax(94px,.64fr) minmax(228px,1.4fr) minmax(165px,1.38fr) 28px;gap:22px;padding:19px 22px}
+.watch-head{background:var(--soft);font-size:13px;color:var(--muted);padding-block:11px}
+.watch-head .watch-legend{color:var(--accent);font-size:12px}
+.watch-rows{padding:0;margin:0;list-style:none}
+.watch-row{border-bottom:1px solid var(--line);font-size:15px}
+.watch-company{display:flex;align-items:center;gap:9px;overflow-wrap:anywhere}
+.watch-company strong,.watch-price{font-size:16px;font-weight:650}
+.watch-company small,.watch-verdict small{display:block;font-size:13px;line-height:1.55;margin-top:4px}
+.watch-price small{font-size:11px;font-weight:500}
+.watch-bounds{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:14px}
+.watch-bounds small{font-size:12px}
+.watch-track{position:relative;height:6px;border-radius:5px;background:var(--soft);margin:10px 0 5px}
+.watch-track i,.watch-track b{position:absolute;border-radius:8px}
+.watch-track i{background:var(--accent);opacity:.35;height:100%}
+.watch-track b{background:var(--accent);height:13px;width:13px;top:50%;transform:translate(-50%,-50%);border:2px solid var(--card)}
+.watch-verdict strong{font-size:14px;font-weight:650}
+.eligible .watch-verdict strong,.eligible .watch-bounds small{color:var(--green)}
+.inside .watch-verdict strong,.inside .watch-bounds small{color:#a15209}
+[data-theme=dark] .inside .watch-verdict strong,[data-theme=dark] .inside .watch-bounds small{color:#ffbf74}
+.watch-more{display:grid;place-items:center;width:36px;height:36px;color:var(--accent)}
+.watch-unavailable,.watch-blank{color:var(--muted);font-size:14px}
+.watch-blank{padding:40px 18px;text-align:center}
+.watch-blank a{color:var(--accent)}
+.watch-card .watch-foot{padding:16px 22px;line-height:1.75;margin:0}
+.watch-notes{margin-top:18px}
+@media(max-width:1050px){
+.watch-head,.watch-row{gap:12px;padding-inline:14px}
+.watch-tools{padding:14px}
+.watch-tools input{flex:1;min-width:150px}
+}
+@media(max-width:840px){
+.watch-summary{padding:20px;align-items:flex-start;flex-direction:column}
+.watch-tools input{font-size:16px;width:100%;flex:auto}
+.watch-head{display:none}
+.watch-row{grid-template-columns:minmax(0,1fr) auto 26px;gap:16px 7px;padding:18px 16px}
+.watch-company{gap:6px}
+.watch-price{text-align:right}
+.watch-price:before{content:"收盤 ";font-size:12px;font-weight:400;color:var(--muted)}
+.watch-more,.watch-row>span:last-child{grid-area:1/3}
+.watch-gauge,.watch-unavailable,.watch-verdict{grid-column:1/-1}
+.watch-bounds span:before{content:"區間 ";color:var(--muted);font-size:12px}
+.watch-row .watch-verdict small{display:inline;margin-left:8px}
+.watch-card .watch-foot{padding:14px}
+.markets .home-watch{display:grid;grid-template-columns:18px 1fr auto;gap:6px 9px;padding:13px 15px}
+.home-watch-link{grid-area:1/3}
+.home-watch span:first-of-type{grid-column:1/-1;font-size:13px}
+}
+@media(max-width:540px){
+.markets .brief-head{flex-wrap:wrap;gap:8px}
+.markets .brief-back{font-size:12px}
+.watch-company .watch-icon{margin-left:-6px}
+.watch-summary a{width:100%;text-align:center}
+.watch-tabs button{font-size:12px;padding:9px 10px}
+.watch-row{gap:12px 4px}
+.watch-price small{display:block}
+.watch-price:before{display:block}
+.watch-price,.watch-company strong{font-size:15px}
+.watch-row .watch-verdict small{display:block;margin-left:0}
+.watch-tools input{min-width:0}
+.market-scroll .watch-save{margin-right:1px}
+.market-scroll td:first-child a{max-width:100px}
+}

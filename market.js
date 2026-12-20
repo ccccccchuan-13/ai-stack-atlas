@@ -24,6 +24,186 @@
     s.close>s.high ? '收盤需再跌 '+pct((1-s.high/s.close)*100)+' 才到模型上緣。' :
     s.technical<40 ? '價格進入區間，技術分數仍低於 40。' : '價格進入區間，先確認獲利與現金流能延續。';
 
+  // Keep the original company IDs so previously saved lists and the catalog agree.
+  const weeklyPrefix='weekly:';
+  const companyBySymbol=new Map();
+  for(const c of companies){
+    for(const symbol of c.ticker.split('/')){
+      companyBySymbol.set(symbol.trim().replace(/\.TW$/,''),c);
+    }
+  }
+  const savedKey=s=>s.legacy||companyBySymbol.get(s.symbol)?.id || weeklyPrefix+s.symbol;
+  const isSaved=s=>workspace.saved.includes(savedKey(s)) || workspace.saved.includes(weeklyPrefix+s.symbol);
+  const hasBand=s=>Number.isFinite(s.close)&&s.close>0&&Number.isFinite(s.low)&&s.low>0&&Number.isFinite(s.high)&&s.high>=s.low;
+  const inBand=s=>hasBand(s)&&s.close>=s.low&&s.close<=s.high;
+  const ready=s=>inBand(s)&&s.status==='可研究分批';
+  function followButton(s,compact=false){
+    const on=isSaved(s);
+    const text=on?'移出觀察':'加入觀察';
+    return `<button type="button" class="watch-save${compact?' watch-icon':''}" data-follow="${h(s.symbol)}" aria-pressed="${on}" title="${text}" aria-label="${text} ${h(s.symbol)}">${icon('bookmark')}${compact?'':text}</button>`;
+  }
+
+  function watchEntries(r,all){
+    const list=r.stocks.filter(s=>all||isSaved(s));
+    const covered=new Set(r.stocks.flatMap(s=>[savedKey(s),weeklyPrefix+s.symbol]));
+    for(const e of r.errors||[]){
+      if(all||isSaved(e))list.push({...e,missing:true});
+      covered.add(savedKey(e));
+      covered.add(weeklyPrefix+e.symbol);
+    }
+    if(!all){
+      for(const id of workspace.saved){
+        if(covered.has(id))continue;
+        const c=profile(id);
+        if(c)list.push({symbol:c.ticker,name:c.name,legacy:id,missing:true,reason:'本期選股範圍未涵蓋'});
+        else if(id.startsWith(weeklyPrefix))list.push({symbol:id.slice(weeklyPrefix.length),name:'歷史觀察',missing:true,reason:'本期未涵蓋'});
+      }
+    }
+    return list;
+  }
+
+  function bandOrder(s){
+    if(!hasBand(s))return 4;
+    if(ready(s))return 0;
+    if(inBand(s))return 1;
+    return s.close>s.high?2:3;
+  }
+  function bandDescription(s){
+    if(s.missing)return s.reason;
+    if(!hasBand(s))return '獲利或自由現金流尚未符合估值條件。';
+    if(ready(s))return `基本面 ${fmt(s.quality)} 分、技術面 ${fmt(s.technical)} 分，已通過本期篩選。`;
+    if(s.status==='等待止穩')return `技術面 ${fmt(s.technical)} 分，未達 40 分門檻。`;
+    if(s.status==='重核基本面'&&s.dcf>0&&s.peModel>0){
+      const ratio=Math.max(s.dcf,s.peModel)/Math.min(s.dcf,s.peModel);
+      if(ratio>2)return `${s.dcf>s.peModel?"現金流估值是本益比估值的":"本益比估值是現金流估值的"} ${fmt(ratio)} 倍，需核對現金流與成長假設。`;
+    }
+    return pending(s);
+  }
+
+  function watchGauge(s){
+    if(!hasBand(s))return '<span class="watch-unavailable">暫無模型區間</span>';
+    const start=Math.min(s.low,s.close),end=Math.max(s.high,s.close);
+    const percent=x=>end===start?50:5+90*(x-start)/(end-start);
+    const gap=s.close>s.high?'需跌 '+pct((1-s.high/s.close)*100):
+      s.close<s.low?'低於下緣 '+pct((1-s.close/s.low)*100):'區間內';
+    return `<div class="watch-gauge"><div class="watch-bounds"><span>${span(s)}</span><small>${gap}</small></div>
+      <div class="watch-track" aria-hidden="true"><i style="left:${percent(s.low)}%;width:${percent(s.high)-percent(s.low)}%"></i><b style="left:${percent(s.close)}%"></b></div></div>`;
+  }
+
+  function watchRow(r,s){
+    const url=s.missing?(s.legacy?pathFor(s.legacy):''):stockLink(r,s);
+    const label=s.missing?'本期缺資料':!hasBand(s)?'待評估':s.status;
+    const company=`<strong>${h(s.symbol)}</strong><small>${h(s.name)}</small>`;
+    const title=url?`<a href="${h(url)}">${company}</a>`:`<span>${company}</span>`;
+    return `<li class="watch-row ${ready(s)?'eligible':inBand(s)?'inside':''}">
+      <div class="watch-company">${followButton(s,true)}${title}</div>
+      <div class="watch-price">${fmt(s.close)} <small>${h(s.currency||'')}</small></div>
+      ${watchGauge(s)}
+      <div class="watch-verdict"><strong>${h(label)}</strong><small>${h(bandDescription(s))}</small></div>
+      ${url?`<a class="watch-more" href="${h(url)}" aria-label="查看 ${h(s.symbol)} 分析">${icon('arrow')}</a>`:'<span></span>'}</li>`;
+  }
+
+  const watchFilters=[
+    ['all','全部',()=>true],['ready','可研究分批',ready],['inside','區間內',inBand],
+    ['above','高於上緣',s=>hasBand(s)&&s.close>s.high],
+    ['below','低於下緣',s=>hasBand(s)&&s.close<s.low],
+    ['missing','待評估',s=>!hasBand(s)]
+  ];
+  function watchOverview(r,all,rows){
+    const inside=rows.filter(inBand);
+    const eligible=inside.filter(ready);
+    const title=eligible.length?eligible.map(s=>s.symbol).join('、')+' 通過分批研究條件':
+      !rows.length?'先加入你關注的股票':!rows.some(hasBand)?'本期尚無可用估值':'本期尚無分批研究候選';
+    const detail=rows.length?`共 ${rows.length} 檔，${inside.length} 檔在區間內，${eligible.length} 檔通過篩選，${rows.filter(s=>!hasBand(s)).length} 檔待評估。`:
+      '從本期名單點選書籤，這裡就會列出收盤價、模型區間和需要等待的原因。';
+    return `<section class="watch-summary">
+      <div><div class="watch-kicker">${all?'本期全部股票':'我的觀察'} · ${h(r.date)}</div>
+      <h2>${h(title)}</h2><p>${detail}</p></div>
+      ${all?`<a href="#watchlist">我的觀察（${workspace.saved.length}）→</a>`:`<a href="#watchlist/market">從本期名單新增 ＋</a>`}
+    </section>`;
+  }
+
+  function watchPanel(r,all,active='all',search=''){
+    const rows=watchEntries(r,all);
+    const container=screen.querySelector('#watch-panel');
+    container.innerHTML=watchOverview(r,all,rows)+`<section class="watch-card">
+      <div class="watch-tools"><div class="watch-tabs" aria-label="依進場狀態篩選">
+        ${watchFilters.map(([key,label,test])=>`<button type="button" data-watch-filter="${key}" aria-pressed="${active===key}">${label} ${rows.filter(test).length}</button>`).join('')}
+      </div><input type="search" aria-label="搜尋觀察股票" placeholder="代號、公司或產業" value="${h(search)}"></div>
+      <div class="watch-head"><span>公司</span><span>收盤價</span><span>模型區間　<span class="watch-legend">● 收盤位置</span></span><span>進場判斷</span></div>
+      <ul class="watch-rows" aria-live="polite"></ul>
+      <p class="watch-foot">觀察清單只儲存在這個瀏覽器。以本期收盤價判斷，包含上下緣。區間內的股票仍須通過基本面、估值與技術面檢查。低於下緣需重新評估。</p>
+      </section>`;
+    const input=container.querySelector('input');
+    const buttons=container.querySelectorAll('[data-watch-filter]');
+    function draw(){
+      const predicate=watchFilters.find(f=>f[0]===active)[2];
+      const matched=rows.filter(s=>predicate(s)&&normalSearch([s.symbol,s.name,s.sector].join(' ')).includes(normalSearch(input.value)));
+      const distance=s=>hasBand(s)?Math.abs(1-s.high/s.close):0;
+      matched.sort((a,b)=>bandOrder(a)-bandOrder(b)||distance(a)-distance(b)||a.symbol.localeCompare(b.symbol));
+      container.querySelector('.watch-rows').innerHTML=matched.length?matched.map(s=>watchRow(r,s)).join(''):
+        `<li class="watch-blank">${!rows.length?'這個瀏覽器還沒有觀察紀錄。<a href="#watchlist/market">瀏覽本期股票 →</a>':'沒有符合這組條件的股票。'}</li>`;
+    }
+    buttons.forEach(btn=>btn.onclick=()=>{
+      active=btn.dataset.watchFilter;
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(btn===b)));
+      draw();
+    });
+    input.oninput=draw;
+    draw();
+  }
+
+  function watchPage(r,all){
+    screen.innerHTML=`<article class="page brief markets watch-page">
+      <div class="brief-back"><a href="#">← 本週選股</a>${workspace.saved.some(profile)?'<a href="#watchlist/catalog">查看公司庫收藏 →</a>':'<a href="#explore/all">瀏覽公司庫 →</a>'}</div>
+      <h1 tabindex="-1">進場觀察</h1><p class="watch-dates">${dateBar(r)}</p>
+      <div id="watch-panel"></div>
+      <div class="watch-notes">${explain()}</div></article>`;
+    watchPanel(r,all);
+    document.title='進場觀察｜Atlas';
+  }
+  function homeWatch(r){
+    const mine=watchEntries(r,false);
+    const rows=mine.length?mine:r.stocks;
+    const names=rows.filter(ready).map(s=>s.symbol);
+    const label=names.length?names.join('、')+' 可研究分批':'尚無符合分批條件的股票';
+    return `<a class="home-watch" href="#watchlist${mine.length?'':'/market'}">${icon('bookmark')}<b>${mine.length?'我的觀察':'本期全部'}</b><span>${rows.filter(inBand).length} 檔在區間內 · ${h(label)}</span><span class="home-watch-link">查看清單 →</span></a>`;
+  }
+
+  function bindSaves(r,all){
+    function refresh(){
+      const host=screen.querySelector('#watch-panel');
+      if(host){
+        watchPanel(r,all,host.querySelector('[aria-pressed=true][data-watch-filter]').dataset.watchFilter,host.querySelector('input').value);
+      }else{
+        const summary=screen.querySelector('.home-watch');
+        if(summary)summary.outerHTML=homeWatch(r);
+        screen.querySelectorAll('[data-follow]').forEach(b=>{
+          const row=r.stocks.find(s=>s.symbol===b.dataset.follow);
+          if(row)b.outerHTML=followButton(row,b.classList.contains('watch-icon'));
+        });
+      }
+      document.querySelector('#nav-watch-count').textContent=workspace.saved.length;
+    }
+    const root=screen.querySelector('.markets');
+    root.addEventListener('click',e=>{
+      const button=e.target.closest('[data-follow]');
+      if(!button)return;
+      const symbol=button.dataset.follow;
+      const row=watchEntries(r,true).find(s=>s.symbol===symbol)||watchEntries(r,false).find(s=>s.symbol===symbol);
+      if(!row)return;
+      const key=savedKey(row);
+      const remove=isSaved(row);
+      workspace.saved=remove?workspace.saved.filter(k=>k!==key&&k!==weeklyPrefix+symbol):[...workspace.saved,key];
+      const saved=workspaceWrite();
+      refresh();
+      const next=[...root.querySelectorAll('[data-follow]')].find(b=>b.dataset.follow===symbol);
+      (next||root.querySelector('[data-watch-filter][aria-pressed=true]'))?.focus({preventScroll:true});
+      workspaceToast(symbol+(remove?' 已移出觀察':' 已加入觀察')+(saved?'':'。此瀏覽器無法保存，僅於本次瀏覽有效。'));
+    });
+  }
+
+
   function priceChart(s) {
     const points=s.bars.map(x=>x[1]);
     const low=Math.min(...points), high=Math.max(...points);
@@ -57,7 +237,7 @@
     const place=new Map(rows.map((s,i)=>[s.symbol,i+1]));
     if(watch)list.sort((a,b)=>place.get(a.symbol)-place.get(b.symbol));
     return `<div class="market-scroll"><table><thead><tr><th>排名 / 公司</th><th>收盤</th><th>模型區間</th><th>基本面</th><th>估值</th><th>技術</th><th>策略 A</th><th>策略 B</th><th>研究結論</th></tr></thead>
-      <tbody>${list.map(s=>`<tr><td><a href="${stockLink(r,s)}"><small>${place.get(s.symbol)||'–'}</small> ${h(s.symbol)} · ${h(s.name)}</a></td>
+      <tbody>${list.map(s=>`<tr><td>${followButton(s,true)}<a href="${stockLink(r,s)}"><small>${place.get(s.symbol)||'–'}</small> ${h(s.symbol)} · ${h(s.name)}</a></td>
       <td>${fmt(s.close)} <small>${s.currency}</small></td><td>${span(s)}</td>
       ${['quality','valuation','technical','a','b'].map(key=>`<td class="${key===strategy?'active-score':''}">${fmt(s[key],1)}</td>`).join('')}
       <td>${h(s.status)}</td></tr>`).join('')}</tbody></table></div>
@@ -77,7 +257,7 @@
   }
 
   function focusPanel(r,s){
-    return `<div class="pick-header"><h2>${h(s.name)} <small>${h(s.symbol)}</small></h2><span class="stock-pill">A ${s.a.toFixed(1)}　B ${s.b.toFixed(1)}</span></div>
+    return `<div class="pick-header"><h2>${h(s.name)} <small>${h(s.symbol)}</small></h2>${followButton(s,true)}<span class="stock-pill">A ${s.a.toFixed(1)}　B ${s.b.toFixed(1)}</span></div>
       ${priceChart(s)}
       <div class="pick-note"><h3>進場判斷 <small>${h(s.status)}</small></h3>
       <p>${h(pending(s))} ${h(r.analysis[s.symbol].trigger)}</p></div>
@@ -178,10 +358,9 @@
       ${value('近四季本益比',fmt(s.pe))}${value('預估本益比',fmt(s.forward))}
       ${value('PEG',fmt(s.peg))}${value('每股自由現金流',fmt(s.fcfShare))}</div>
       <p>${h(pending(s))}</p>${explain()}</section>`:'';
-    const watch=companies.find(c=>c.ticker===s.symbol || c.ticker===s.symbol+'.TW');
-    return `<article class="page brief markets"><div class="brief-back"><a href="#rank/${r.date}">← 選股排行</a><a href="${archiveLink(r.date)}">${r.date} 週報 →</a></div>
+    return `<article class="page brief markets"><div class="brief-back"><a href="#rank/${r.date}">← 選股排行</a><a href="#watchlist">我的觀察</a><a href="${archiveLink(r.date)}">${r.date} 週報 →</a></div>
       <div class="brief-head"><div><h1 tabindex="-1">${h(s.name)} <small>${h(s.symbol)}</small></h1>
-      <p>${h(s.sector)}　·　${s.date} 收盤　·　${s.currency}</p></div>${watch?workspaceButton('saved',watch.id):''}</div>
+      <p>${h(s.sector)}　·　${s.date} 收盤　·　${s.currency}</p></div>${followButton(s)}</div>
       <div class="brief-prices">${value('收盤價',fmt(s.close))}${value('試算合理價',fmt(s.fair))}
       ${value('模型區間',span(s))}${value('研究結論',s.status)}</div>
       <section class="brief-block stock-reason"><h2>${copy?'本期研究':'評估依據'}</h2>
@@ -213,8 +392,10 @@
       <p>${h(issue.focus.join('　·　'))}</p><p>${h(issue.summary)}</p></article>`).join(''));
   }
 
-  function display(view,r,symbol){
-    if(view==='stock'){
+  function display(view,r,symbol,scope){
+    if(view==='watchlist'){
+      watchPage(r,scope==='market');
+    }else if(view==='stock'){
       const stock=r.stocks.find(t=>t.symbol===symbol);
       if(!stock)throw Error('股票不存在');
       screen.innerHTML=stockPage(r,stock);
@@ -228,6 +409,7 @@
         <p class="kicker">ATLAS　/　${h(r.date)}</p><h1 tabindex="-1">${title}</h1><p class="pick-date">${dateBar(r)}</p></div>
         <div class="pick-actions"><a href="#weekly">歷史週報</a>
         <a class="button" href="${view==='issue'?'#':archiveLink(r.date)}">${view==='issue'?'回首頁':'閱讀週報'} ${icon('arrow')}</a></div></div>
+        ${main?homeWatch(r):''}
         ${main?focusBlock(r):view==='issue'?week(r):''}${ranking(r)}</section>`;
       if(main){
         originalRoute(true);
@@ -238,6 +420,7 @@
       bindRanking(r);
       document.title=title+'｜Atlas';
     }
+    bindSaves(r,view==='watchlist'&&scope==='market');
     syncChrome();
     window.scrollTo({top:0,behavior:'instant'});
   }
@@ -257,16 +440,17 @@
     small.onchange=null;
     const [view,date,symbol]=currentRoute();
     if(view==='brief' || view==='selection')return originalRoute(initial);
-    if(!['','home','stock','issue','rank','weekly'].includes(view))return originalRoute(initial);
+    if(view==='watchlist'&&date==='catalog')return originalRoute(initial);
+    if(!['','home','stock','issue','rank','weekly','watchlist'].includes(view))return originalRoute(initial);
     try{
       if(!historyList.length)historyList=await json('reports/list.json');
       if(revision!==number)return;
       if(view==='weekly')return archive();
-      const key=date||historyList[0].date;
+      const key=view==='watchlist'||!date?historyList[0].date:date;
       if(!historyList.some(t=>t.date===key))throw Error('找不到週報');
       if(!reports.has(key))reports.set(key,await json('reports/'+key+'.json'));
       if(revision!==number)return;
-      display(view,reports.get(key),symbol);
+      display(view,reports.get(key),symbol,date);
     }catch(error){
       if(revision!==number)return;
       console.warn(error);
