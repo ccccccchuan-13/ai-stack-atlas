@@ -231,3 +231,20 @@
 .app-topbar .atlas-nav{gap:16px;margin-left:8px}
 .performance .record-metrics>div{padding:17px}
 }
+
+.atlas-funds,.atlas-study{min-width:0;max-width:100%}
+.atlas-funds details{border-top:1px solid var(--line);padding:12px 0}
+.atlas-funds summary{display:grid;grid-template-columns:1.25fr repeat(4,1fr);gap:10px;align-items:center;cursor:pointer;font-size:14px;font-variant-numeric:tabular-nums}
+.atlas-funds summary strong:before{content:'＋ ';color:var(--accent)}
+.atlas-funds details[open] summary strong:before{content:'－ '}
+.atlas-funds h3,.atlas-study h3{margin:22px 0 9px}
+.fund-body{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:18px 4px}
+.fund-body svg{display:block;width:100%;max-height:170px}
+.atlas-funds small,.atlas-study small{display:block;color:var(--muted);line-height:1.7;margin-top:12px}
+.study-scroll{overflow:auto;max-width:100%}
+.study-scroll table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.study-scroll :is(td,th){padding:10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.study-scroll td:last-child{white-space:normal;min-width:104px}
+@media(max-width:950px){.atlas-funds summary{grid-template-columns:1fr 1fr}.atlas-funds summary strong{grid-column:1/-1}.fund-body{grid-template-columns:1fr}.markets .pick-actions{position:static;flex-wrap:wrap}}
+
+#funds{scroll-margin-top:90px}#jump-funds{margin:12px 0;cursor:pointer}

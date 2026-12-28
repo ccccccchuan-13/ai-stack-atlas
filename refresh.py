@@ -239,6 +239,11 @@ if __name__=='__main__':
         cache=Path(folder)
         collect(cache)
         report=build(cache,today)
+        import etfs
+        try:
+            report['etfs']=etfs.snapshot(cache,report)
+        except (ValueError, KeyError, OSError, TypeError, IndexError, AttributeError, subprocess.TimeoutExpired) as exc:
+            print('ETF 資料未通過檢查，本期暫不列出',exc)
     target=ROOT/'market-draft.json'
     target.write_text(json.dumps(report,ensure_ascii=False,allow_nan=False,indent=2))
     print('完成選股草稿',report['date'],report['dates'],report['focus'],len(report['errors']))

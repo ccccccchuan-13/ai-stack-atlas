@@ -1,10 +1,10 @@
 [
   {
     "date": "2026-12-28",
-    "title": "川湖反彈，距區間上緣僅 5.73 元",
+    "title": "川湖與五檔衛星、生技醫療 ETF",
     "reportDate": "2026-12-28",
-    "dataDate": "台股 12/28、美股 12/24 收盤",
-    "description": "比較五家公司近五季營收、現金流與兩種估值，追蹤川湖新增訊號及 REGN 模擬績效。",
+    "dataDate": "台股 12/28、美股 12/24 收盤，持股各依標示",
+    "description": "八頁增訂版，含衛星與生技醫療 ETF 持股與回撤、五家公司資本支出、現金流及估值壓力測試。",
     "companies": [
       "nvda",
       "adbe",
@@ -14,8 +14,8 @@
     ],
     "url": "2026-12-28.html",
     "download": "2026-12-28.docx",
-    "sourceSHA256": "bb7489630cc54920660385aead028fec3097473b7774277b172ac6bf9b23336d",
-    "tables": 4,
+    "sourceSHA256": "0c15fd97fe06c794c73a10e9209a80e819693c80f0bf80dd65c3977823874eed",
+    "tables": 9,
     "figures": 0
   },
   {

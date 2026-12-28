@@ -344,6 +344,39 @@
   const small=matchMedia('(max-width:760px)');
 
 
+  function fundPanel(r){
+    const e=r.etfs;
+    if(!e)return '';
+    const delta=n=>(n>0?'+':'')+n.toFixed(2)+'%';
+    const weights=rows=>rows.map(([s,w])=>h(s)+' '+w.toFixed(2)+'%').join('、');
+    function chart(f){
+      const series=[f,e.benchmark].map(t=>t.bars.map(p=>100*(p/t.bars[0]-1)));
+      const lo=Math.min(...series.flat()),hi=Math.max(...series.flat());
+      const y=v=>92-84*(v-lo)/(hi-lo||1);
+      return `<svg viewBox="0 0 300 100" role="img" aria-label="${h(f.symbol)} 與 SPY 近 60 日累計價格變動">
+        <path d="M0 ${y(0)} H300" stroke="currentColor" opacity=".25" stroke-dasharray="3 4"/>
+        ${series.map((points,i)=>`<polyline stroke="${i?'#8995a8':'#0b9984'}" stroke-width="${i?1.5:2.5}" fill="none" points="${points.map((v,j)=>j*5+','+y(v)).join(' ')}"/>`).join('')}</svg>`;
+    }
+    return `<section class="brief-block atlas-funds" id="funds"><p class="kicker">ETF　/　${h(e.days[60])}</p>
+      <h2>衛星與生技醫療 ETF</h2>
+      <p>美元收盤價，點開基金比較持股與走勢。近 60 日從 ${h(e.days[0])} 起算，SPY 同期 ${delta(e.benchmark.returns[2])}。價格未加回股息，ETF 獨立比較，不套用個股估值。</p>
+      ${[...new Set(e.funds.map(f=>f.theme))].map(theme=>`<h3>${h(theme)}</h3>
+        ${e.funds.filter(f=>f.theme===theme).map(f=>`<details><summary><strong>${h(f.symbol)}　$${f.close.toFixed(2)}</strong>
+        ${f.returns.map((v,i)=>`<span>${[5,20,60][i]} 日　${delta(v)}</span>`).join('')}
+        <span>年費率　${f.fee}%</span></summary>
+        <div class="fund-body"><div><b>${h(f.name)}</b><p>${h(f.style)}</p>
+        ${chart(f)}<small>綠線 ${f.symbol}　灰線 SPY　虛線 0%<br>60 日最大回撤 ${delta(f.drawdown)}　相對 SPY ${fmt(f.returns[2]-e.benchmark.returns[2])} 個百分點</small></div>
+        <div><b>前五大占 ${f.top5}% · ${h(f.updated)}</b><p>${weights(f.holdings.slice(0,5))}</p>
+        <b>前 20 大與本站個股重疊</b><p>${weights(f.overlap)||'未見相同代號'}</p>
+        ${link(f.url,'發行商')}　${link(f.source,'持股')}　${link(f.chart,'日線')}</div></div></details>`).join('')}`).join('')}
+      <small>年費率核對日 ${h(e.feeDate)}。持股日期依來源，前 20 大以外的部位未比對。最大回撤按期間收盤高點至其後低點計算。</small></section>`;
+  }
+
+  function research(r){
+    return (r.chapters||[]).map(ch=>`<section class="brief-block atlas-study"><h2>${h(ch.title)}</h2><p>${h(ch.lead)}</p>
+      <div class="study-scroll"><table>${ch.table.map((row,i)=>`<tr>${row.map(cell=>i?`<td>${h(cell)}</td>`:`<th>${h(cell)}</th>`).join('')}</tr>`).join('')}</table></div>
+      ${ch.sections.map(([title,body])=>`<h3>${h(title)}</h3><p>${h(body)}</p>`).join('')}<small>${h(ch.note)}</small></section>`).join('');
+  }
   function week(r) {
     const track=r.tracking?.length?`<section class="brief-block"><h2>上期精選追蹤</h2><p>上期收盤至本期收盤的原幣價格變動，未計股息、交易成本與匯差。</p>
       <div class="brief-finance">${r.tracking.map(t=>value(t.symbol+' · '+t.date,pct((t.new/t.old-1)*100))).join('')}</div></section>`:'';
@@ -518,14 +551,17 @@
         <p class="kicker">ATLAS　/　${h(r.date)}</p><h1 tabindex="-1">${title}</h1><p class="pick-date">${dateBar(r)}</p></div>
         <div class="pick-actions">${issueFiles(r.date)}<a href="#weekly">歷史週報</a>
         <a class="button" href="${view==='issue'?'#':archiveLink(r.date)}">${view==='issue'?'回首頁':'閱讀週報'} ${icon('arrow')}</a></div></div>
+        ${r.etfs?'<button type="button" class="button ghost" id="jump-funds">衛星・生技醫療 ETF 比較 ↓</button>':''}
         ${main?homeWatch(r):''}
-        ${main?focusBlock(r):view==='issue'?week(r):''}${ranking(r)}</section>`;
+        ${main?focusBlock(r):view==='issue'?week(r):''}${fundPanel(r)}${view==='issue'?research(r):''}${ranking(r)}</section>`;
       if(main){
         originalRoute(true);
         const old=screen.querySelector('.picks')||screen.querySelector('.dashboard-intro');
         old.outerHTML=intro+'<div class="pick-other"><h2>產業研究</h2><a href="#explore/all">瀏覽所有公司 →</a></div>';
         bindFocus(r);
       }else screen.innerHTML=`<article class="page brief">${intro}</article>`;
+      const jump=screen.querySelector('#jump-funds');
+      if(jump)jump.onclick=()=>screen.querySelector('#funds').scrollIntoView({block:'start'});
       bindRanking(r);
       document.title=title+'｜Atlas';
     }
