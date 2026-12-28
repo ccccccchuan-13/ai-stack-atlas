@@ -2,6 +2,12 @@
   const originalRoute = route;
   const reports = new Map();
   let historyList = [];
+  let documents = [];
+  function issueFiles(date){
+    const file=documents.find(item=>item.date===date);
+    if(!file)return '';
+    return `<a href="${h(file.url)}">週報全文</a><a href="${h(file.download)}" download>下載 Word</a>`;
+  }
   let revision = 0;
   let chosen = '';
   let strategy = 'a';
@@ -492,7 +498,7 @@
     archive.previousElementSibling.innerHTML=`<a href="#">← 回首頁</a>　共 ${historyList.length+window.ATLAS_WEEKLY_ISSUES.length} 期　<a href="#performance">推薦績效 →</a>`;
     archive.insertAdjacentHTML('afterbegin',historyList.map(issue=>`<article class="brief-block"><div class="brief-top">
       <h2>${issue.date} 台美股選股週報</h2><a href="${archiveLink(issue.date)}">閱讀週報 →</a></div>
-      <p>${h(issue.focus.join('　·　'))}</p><p>${h(issue.summary)}</p></article>`).join(''));
+      <div class="weekly-actions">${issueFiles(issue.date)}</div><p>${h(issue.focus.join('　·　'))}</p><p>${h(issue.summary)}</p></article>`).join(''));
   }
 
   function display(view,r,symbol,scope){
@@ -510,7 +516,7 @@
       const title=main?'本週選股':view==='issue'?'台美股研究週報':'台美股排行';
       const intro=`<section class="picks markets"><div class="pick-intro"><div>
         <p class="kicker">ATLAS　/　${h(r.date)}</p><h1 tabindex="-1">${title}</h1><p class="pick-date">${dateBar(r)}</p></div>
-        <div class="pick-actions"><a href="#weekly">歷史週報</a>
+        <div class="pick-actions">${issueFiles(r.date)}<a href="#weekly">歷史週報</a>
         <a class="button" href="${view==='issue'?'#':archiveLink(r.date)}">${view==='issue'?'回首頁':'閱讀週報'} ${icon('arrow')}</a></div></div>
         ${main?homeWatch(r):''}
         ${main?focusBlock(r):view==='issue'?week(r):''}${ranking(r)}</section>`;
@@ -546,7 +552,11 @@
     if(view==='watchlist'&&date==='catalog')return originalRoute(initial);
     if(!['','home','stock','issue','rank','weekly','watchlist','performance'].includes(view))return originalRoute(initial);
     try{
-      if(!historyList.length)historyList=await json('reports/list.json');
+      if(!historyList.length){
+        [historyList,documents]=await Promise.all([
+          json('reports/list.json'),json('manifest.json').catch(()=>[])
+        ]);
+      }
       if(revision!==number)return;
       if(view==='weekly')return archive();
       const key=view==='watchlist'||!date?historyList[0].date:date;
