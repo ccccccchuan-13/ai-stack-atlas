@@ -1,5 +1,24 @@
 [
   {
+    "date": "2027-01-01",
+    "title": "年末台美走勢分歧，REGN 重回研究區間",
+    "reportDate": "2027-01-01",
+    "dataDate": "台美股 2026/12/31 收盤，基金持股各依標示",
+    "description": "比較川湖與 REGN 的訊號和進場績效、五檔 ETF 的年末走勢與持股，並檢驗五家公司現金流及估值。",
+    "companies": [
+      "nvda",
+      "adbe",
+      "2330",
+      "2059",
+      "regn"
+    ],
+    "url": "2027-01-01.html",
+    "download": "2027-01-01.docx",
+    "sourceSHA256": "b6222c983f5640d22013ea700d42d94e898066865fe1aaa4049874c4b63e8f70",
+    "tables": 9,
+    "figures": 0
+  },
+  {
     "date": "2026-12-28",
     "title": "川湖與五檔衛星、生技醫療 ETF",
     "reportDate": "2026-12-28",
